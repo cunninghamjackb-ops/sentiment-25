@@ -6,7 +6,9 @@ import yfinance as yf
 
 TICKERS = ["ERIE", "WYNN", "FIX", "TTWO", "SNPS", "DVN", "AVGO", "FLEX", "ANET", "NVDA",
            "SW", "MPWR", "VST", "DAL", "UAL", "AMZN", "SPGI", "MSFT", "SATS", "TRMB",
-           "DXCM", "CRH", "WST", "CDNS", "TRGP"]
+           "DXCM", "CRH", "WST", "CDNS", "TRGP",
+           # short ideas
+           "LEN", "HPQ", "PSKY", "WRB", "TROW", "FAST", "AFL", "ED", "FDS", "MRNA"]
 
 
 def quote(sym):

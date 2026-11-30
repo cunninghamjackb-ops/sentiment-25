@@ -55,6 +55,12 @@ h3{font:600 15px Inter,sans-serif;margin:22px 0 10px}
 .hold th,.hold td{padding:7px 6px;border-bottom:1px solid var(--rule);text-align:right;font-size:14px}
 .hold th{font-weight:500;color:var(--mute);border-bottom-color:var(--ink)}
 .hold td:first-child,.hold th:first-child,.hold td:nth-child(2),.hold th:nth-child(2){text-align:left}
+.ideas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:18px}
+@media(max-width:900px){.ideas{grid-template-columns:minmax(0,1fr)}}
+.side h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:18px;margin:0 0 6px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.side h3 small{font:500 14px Inter,sans-serif;color:var(--mute)}
+.why{color:var(--mute);font-size:13px}
+.sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:6px;font-size:15px}
 footer{font-size:13px;color:var(--mute);border-top:1px solid var(--rule)}
 footer a{color:var(--teal)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
@@ -89,9 +95,20 @@ footer a{color:var(--teal)}
 </div>
 </section>
 
+<section class="band" id="ideas" style="padding-top:0">
+<h2>Ideas: 10 longs, 10 shorts</h2>
+<p class="lede">Longs are the ten best consensus ratings in the index. Shorts are the S&amp;P 500 names carrying the highest share of Sell ratings, per FactSet. Analysts rarely say Sell, which is what makes these stand out.</p>
+<div class="sum" id="lsSum"></div>
+<div class="ideas">
+<div class="side"><h3>Long <small id="longDay">—</small></h3><div class="scroll"><table class="hold stack"><thead><tr><th>Ticker</th><th>Company</th><th>Why</th><th>Price</th><th>Day</th></tr></thead><tbody id="longT"></tbody></table></div></div>
+<div class="side"><h3>Short <small id="shortDay">—</small></h3><div class="scroll"><table class="hold stack"><thead><tr><th>Ticker</th><th>Company</th><th>Why</th><th>Price</th><th>Short P&amp;L</th></tr></thead><tbody id="shortT"></tbody></table></div></div>
+</div>
+<p class="note">Long ratings: S&amp;P Global Market Intelligence consensus via Kiplinger, Oct 23, 2026 (1.0 = Strong Buy). Short ratings: FactSet Earnings Insight, Sept 25, 2026 (Buy/Hold/Sell share of analyst ratings). Moderna stands in for News Corp. Class B, which made FactSet's sell list but still has 67% Buys. Moderna's median analyst target sat 36% below its price. “Short P&amp;L” is the gain to a short seller, so it's positive when the stock falls. Basket returns are equal-weighted.</p>
+</section>
+
 <footer class="band">
 <p>Prices: Yahoo Finance via yfinance, refreshed every 15 min on US market days (quotes may be delayed ~15 min). Not investment advice. Analyst consensus is skewed bullish across the whole index and changes monthly; rebuild the universe when the ratings update.</p>
-<p>Source: <a href="https://www.kiplinger.com/investing/analysts-top-sandp-500-stocks-to-buy-now">Kiplinger, “Analysts' Top S&amp;P 500 Stocks to Buy Now”</a> (S&amp;P Global Market Intelligence consensus).</p>
+<p>Sources: <a href="https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_092526.pdf">FactSet Earnings Insight, Sept 25, 2026</a>; <a href="https://www.kiplinger.com/investing/analysts-top-sandp-500-stocks-to-buy-now">Kiplinger, “Analysts' Top S&amp;P 500 Stocks to Buy Now”</a> (S&amp;P Global Market Intelligence consensus).</p>
 </footer>
 
 <script>
@@ -147,11 +164,26 @@ const sec={};S.forEach((x,j)=>sec[x.s]=(sec[x.s]||0)+ws[j]);
 const se=Object.entries(sec).sort((a,b)=>b[1]-a[1]),sm=se[0][1];
 document.getElementById("sec").innerHTML=se.map(([s,v])=>`<div class="bar sec"><span>${esc(s)}</span><span class="tr"><i style="width:${(v/sm*100).toFixed(1)}%"></i></span><em>${pct(v)}</em></div>`).join("");
 }
+
+const SH=[["LEN","Lennar","14 / 45 / 41"],["HPQ","HP Inc.","10 / 52 / 38"],["PSKY","Paramount Skydance","17 / 46 / 38"],["WRB","W. R. Berkley","9 / 55 / 36"],["TROW","T. Rowe Price","0 / 64 / 36"],["FAST","Fastenal","29 / 38 / 33"],["AFL","Aflac","17 / 50 / 33"],["ED","Consolidated Edison","11 / 58 / 32"],["FDS","FactSet Research","19 / 52 / 29"],["MRNA","Moderna","Target −36%"]];
+const LG=S.slice(0,10);
+const sgn=v=>(v>=0?"+":"")+(v*100).toFixed(2)+"%";
+function basket(ts,flip){let d=0,n=0;ts.forEach(t=>{const q=live[t];if(q&&isFinite(q.chg)){d+=q.chg;n++}});return n?(flip?-d:d)/n:null}
+function ideas(){
+const row=(t,n,why,flip)=>{const q=live[t],v=q?(flip?-q.chg:q.chg):null;return `<tr><td><b>${esc(t)}</b></td><td>${esc(n)}</td><td class="why">${esc(why)}</td><td>${q?"$"+esc(q.price.toFixed(2)):"—"}</td><td class="${v==null?"":v>=0?"up":"dn"}">${v==null?"—":esc(sgn(v))}</td></tr>`};
+document.getElementById("longT").innerHTML=LG.map(x=>row(x.t,x.n,"Rating "+x.r.toFixed(2),false)).join("");
+document.getElementById("shortT").innerHTML=SH.map(x=>row(x[0],x[1],x[2].includes("/")?"B/H/S "+x[2]+"%":x[2],true)).join("");
+const l=basket(LG.map(x=>x.t),false),sh=basket(SH.map(x=>x[0]),true),ls=l!=null&&sh!=null?(l+sh)/2:null;
+const set=(id,v,pre)=>{const e=document.getElementById(id);e.textContent=(pre||"")+(v==null?"—":sgn(v));e.className=v==null?"":v>=0?"up":"dn"};
+set("longDay",l,"basket today ");set("shortDay",sh,"basket P&L ");
+document.getElementById("lsSum").innerHTML=`<span>Long/short (50/50) today: <b id="lsv"></b></span><span>S&amp;P 500: <b id="lsb"></b></span>`;
+set("lsv",ls);set("lsb",bench);
+}
 function pick(i){cur=i;try{localStorage.setItem("s25p",String(i))}catch(e){}matrix();sheet()}
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)pick(+b.dataset.i)});
 document.getElementById("tabs").addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){pick((cur+(e.key==="ArrowRight"?1:P.length-1))%P.length);document.getElementById("tab-"+P[cur].id).focus()}});
 try{const s=+localStorage.getItem("s25p");if(s>=0&&s<P.length)cur=s}catch(e){}
-matrix();sheet();
+matrix();sheet();ideas();
 // ---- live prices: data.json is rewritten every 15 min by a GitHub Action (scripts/update.py) ----
 const EVERY=15*60*1000,$=id=>document.getElementById(id);
 let lastAt=0,failed=false;
@@ -170,11 +202,11 @@ try{
 const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;
 const d=await r.json();failed=false;
 for(const k in live)delete live[k];
-for(const x of S){const q=d.quotes&&d.quotes[x.t];if(q&&isFinite(q.price)&&isFinite(q.chg))live[x.t]={price:+q.price,chg:+q.chg}}
+for(const t in (d.quotes||{})){const q=d.quotes[t];if(q&&isFinite(q.price)&&isFinite(q.chg))live[t]={price:+q.price,chg:+q.chg}}
 bench=d.spy&&isFinite(d.spy.chg)?+d.spy.chg:null;
 lastAt=Date.parse(d.updated)||0;
 }catch(e){failed=true}
-nextAt=Date.now()+EVERY;matrix();sheet();status();tick();
+nextAt=Date.now()+EVERY;matrix();sheet();ideas();status();tick();
 }
 load();setInterval(load,EVERY);setInterval(tick,20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()>nextAt)load()});

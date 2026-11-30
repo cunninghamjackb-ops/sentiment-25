@@ -16,4 +16,4 @@ Ten portfolios built from the same 25 top-rated S&P 500 stocks, with live prices
 Works on Netlify / Vercel too, but only GitHub runs the 15-minute price job for free.
 
 ## Updating the stock list
-Edit the ticker list in both `scripts/update.py` (`TICKERS`) and `index.html` (the `S` array, with rating scores and sectors).
+Edit the ticker lists in both `scripts/update.py` (`TICKERS`, which also holds the 10 short ideas) and `index.html` (the `S` array for the 25-stock universe, `SH` for shorts).
