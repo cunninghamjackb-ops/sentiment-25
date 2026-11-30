@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sentiment 25 Portfolios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a research desk bulletin — calm, exact, numbers first.
+   IDEA: a fund factsheet: one universe, ten mandates, printed side by side.
+   PICTURE: the weight matrix — 25 names x 10 portfolios, ink density = weight.
+   COLOUR and TYPE: white, ink #14161a, deep teal #0b5d63; Libre Caslon titles, Inter figures.
+   LAYOUT: title band, matrix full width, then a factsheet for the chosen portfolio. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecec);--mute:light-dark(#5b6168,#93a1a3);--rule:light-dark(#dfe3e6,#24333a);--teal:light-dark(#0b5d63,#5fc3c9);--tealrgb:light-dark(11 93 99,95 195 201);--card:light-dark(#f4f7f7,#131f22);--warn:light-dark(#8a4b0c,#f0b46a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(24px,3vw,32px)}
+.lede{max-width:68ch;color:var(--mute);margin:14px 0 0}
+.status{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;padding:12px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);font-size:14px}
+.status b{font-weight:600}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--warn);margin-right:6px;vertical-align:1px}
+.dot.on{background:var(--teal)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.mx{font-size:13px;min-width:860px}
+.mx th,.mx td{padding:6px 6px;text-align:right;white-space:nowrap}
+.mx thead th{font-weight:500;color:var(--mute);vertical-align:bottom;border-bottom:1px solid var(--ink);font-size:12px;white-space:normal;line-height:1.2;width:7.2%}
+.mx thead th button{all:unset;cursor:pointer;display:block;padding:4px 2px;border-radius:4px}
+.mx thead th button:focus-visible{outline:2px solid var(--teal)}
+.mx thead th.sel button{color:var(--teal);font-weight:600}
+.mx td.t,.mx th.t{text-align:left;font-weight:600}
+.mx td.s{text-align:right;color:var(--mute)}
+.mx tbody tr{border-bottom:1px solid var(--rule)}
+.mx td.w{color:var(--ink)}.mx tfoot td{border-top:1px solid var(--ink);font-weight:600;padding-top:10px}.up{color:light-dark(#0b6b3a,#6fd39a)}.dn{color:light-dark(#a3271b,#ff8a7a)}
+.mx td.w.hi{color:#fff}
+:root[data-theme=dark] .mx td.w.hi{color:#0d1416}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mx td.w.hi{color:#0d1416}}
+.mx td.selc{outline:1px solid var(--teal);outline-offset:-1px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scroll-snap-type:x mandatory}
+.tabs button{flex:none;scroll-snap-align:start;min-height:44px;padding:0 16px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;font:500 15px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.tabs button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.sheet{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:12px}
+@media(max-width:820px){.sheet{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:18px 0}
+.kpi{background:var(--bg);padding:12px 14px}.kpi span{display:block;font-size:13px;color:var(--mute)}.kpi b{font:400 clamp(22px,2.6vw,28px) "Libre Caslon Text",serif}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:4.2em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;background:var(--teal);border-radius:2px}
+.bar .tr{background:var(--card);border-radius:2px}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.bar.sec{grid-template-columns:9.5em minmax(0,1fr) 4em}
+h3{font:600 15px Inter,sans-serif;margin:22px 0 10px}
+.hold th,.hold td{padding:7px 6px;border-bottom:1px solid var(--rule);text-align:right;font-size:14px}
+.hold th{font-weight:500;color:var(--mute);border-bottom-color:var(--ink)}
+.hold td:first-child,.hold th:first-child,.hold td:nth-child(2),.hold th:nth-child(2){text-align:left}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--rule)}
+footer a{color:var(--teal)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s ease}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band">
+<h1>One universe, ten mandates: the 25 S&amp;P 500 names Wall Street likes most</h1>
+<p class="lede">The 25 best consensus ratings in the S&amp;P 500 (1.00 = every analyst says Strong Buy), held in every portfolio. What changes is the weighting rule, from plain equal weight to a conviction-squared book that piles into the top of the list.</p>
+<div class="status" id="status">
+<span><span class="dot" id="dot"></span><b id="feed">Live prices: loading…</b></span>
+<span><b>S&amp;P 500 (SPY) today: </b><b id="spx">—</b></span><span id="upd">Last update: —</span><span id="next">Next refresh: —</span><span id="cov"></span>
+<span>Universe as of Kiplinger / S&amp;P Global ratings, updated Oct 23, 2026</span>
+</div>
+</header>
+
+<section class="band" id="matrix" style="padding-top:0">
+<h2>Weight matrix</h2>
+<p class="lede" style="margin-bottom:18px">Darker cell, bigger position. Click a column to open its factsheet.</p>
+<div class="scroll"><table class="mx"><thead id="mxh"></thead><tbody id="mxb"></tbody><tfoot id="mxf"></tfoot></table></div>
+<p class="note">“vs S&amp;P 500” = portfolio's return today minus SPY's, in percentage points. Rating score: 1.0 Strong Buy → 5.0 Strong Sell. Weights are targets at rebalance and sum to 100% per column.</p>
+</section>
+
+<section class="band" id="factsheet" style="padding-top:0">
+<h2 id="pname">Portfolio</h2>
+<div class="tabs" role="tablist" id="tabs"></div>
+<p class="lede" id="pdesc" style="margin-top:4px"></p>
+<div class="kpis" id="kpis"></div>
+<div class="sheet">
+<div><h3>Holdings</h3><div class="scroll"><table class="hold stack"><thead><tr><th>Ticker</th><th>Company</th><th>Weight</th><th>Rating</th><th>Price</th><th>Day</th></tr></thead><tbody id="hold"></tbody></table></div></div>
+<div><h3>Largest positions</h3><div class="bars" id="top"></div><h3>Sector exposure</h3><div class="bars" id="sec"></div></div>
+</div>
+</section>
+
+<footer class="band">
+<p>Prices: Yahoo Finance via yfinance, refreshed every 15 min on US market days (quotes may be delayed ~15 min). Not investment advice. Analyst consensus is skewed bullish across the whole index and changes monthly; rebuild the universe when the ratings update.</p>
+<p>Source: <a href="https://www.kiplinger.com/investing/analysts-top-sandp-500-stocks-to-buy-now">Kiplinger, “Analysts' Top S&amp;P 500 Stocks to Buy Now”</a> (S&amp;P Global Market Intelligence consensus).</p>
+</footer>
+
+<script>
+{
+const S=[["ERIE","Erie Indemnity","Financials",1.00],["WYNN","Wynn Resorts","Cons. Discretionary",1.19],["FIX","Comfort Systems USA","Industrials",1.20],["TTWO","Take-Two Interactive","Communication",1.21],["SNPS","Synopsys","Technology",1.24],["DVN","Devon Energy","Energy",1.25],["AVGO","Broadcom","Technology",1.26],["FLEX","Flex","Technology",1.27],["ANET","Arista Networks","Technology",1.28],["NVDA","Nvidia","Technology",1.29],["SW","Smurfit WestRock","Materials",1.29],["MPWR","Monolithic Power","Technology",1.29],["VST","Vistra","Utilities",1.32],["DAL","Delta Air Lines","Industrials",1.32],["UAL","United Airlines","Industrials",1.32],["AMZN","Amazon.com","Cons. Discretionary",1.33],["SPGI","S&P Global","Financials",1.33],["MSFT","Microsoft","Technology",1.33],["SATS","EchoStar","Communication",1.33],["TRMB","Trimble","Technology",1.33],["DXCM","DexCom","Health Care",1.34],["CRH","CRH","Materials",1.35],["WST","West Pharmaceutical","Health Care",1.35],["CDNS","Cadence Design","Technology",1.36],["TRGP","Targa Resources","Energy",1.36]].map((r,i)=>({t:r[0],n:r[1],s:r[2],r:r[3],k:i+1}));
+const conv=x=>1.5-x.r, isT=x=>x.s==="Technology";
+const real=new Set(["Energy","Industrials","Materials","Utilities"]), mega=new Set(["NVDA","MSFT","AMZN","AVGO"]);
+const secCount={};S.forEach(x=>secCount[x.s]=(secCount[x.s]||0)+1);const nSec=Object.keys(secCount).length;
+const P=[
+{id:"equal",name:"Equal Weight",short:"Equal",d:"4% in every name. The control group: no view beyond the screen itself.",f:()=>1},
+{id:"conviction",name:"Sentiment Weighted",short:"Sentiment",d:"Weight scales with conviction (1.5 minus the rating score), so a unanimous Strong Buy gets about 3.6× the weight of the 25th name.",f:conv},
+{id:"rank",name:"Rank Weighted",short:"Rank",d:"Linear by rank: #1 gets 25 shares of weight, #25 gets one. Smoother than sentiment-weighting when scores are bunched.",f:x=>26-x.k},
+{id:"tiered",name:"Top-5 Tiered",short:"Tiered",d:"Three tiers: the top 5 at 8% each, ranks 6–15 at 3.5%, ranks 16–25 at 2.5%.",f:x=>x.k<=5?8:x.k<=15?3.5:2.5},
+{id:"sector",name:"Sector Balanced",short:"Sector",d:"Each of the nine sectors gets an equal 11.1% slice, split evenly inside the sector. Cuts the screen's natural 36% tech lean.",f:x=>1/nSec/secCount[x.s]},
+{id:"tech",name:"AI & Tech Tilt",short:"Tech tilt",d:"60% across the nine technology names (chips, networking, EDA software), 40% across the other sixteen.",f:x=>isT(x)?60/9:40/16},
+{id:"defensive",name:"Ex-Tech Tilt",short:"Ex-tech",d:"The mirror image: 20% in technology, 80% across insurers, energy, health care, airlines and materials.",f:x=>isT(x)?20/9:80/16},
+{id:"real",name:"Real Economy",short:"Real econ.",d:"Half the book in energy, industrials, materials and utilities, the hard-asset side of the AI build-out; half in everything else.",f:x=>real.has(x.s)?50/8:50/17},
+{id:"core",name:"Mega-Cap Core",short:"Mega core",d:"Core–satellite: 10% each in Nvidia, Microsoft, Amazon and Broadcom; the remaining 60% spread over 21 satellites.",f:x=>mega.has(x.t)?10:60/21},
+{id:"high",name:"High Conviction",short:"High conv.",d:"Conviction squared: aggressive concentration at the top of the list. Erie alone is about 19%; the bottom names get about 1.5%.",f:x=>conv(x)**2}
+];
+P.forEach(p=>{const raw=S.map(p.f),sum=raw.reduce((a,b)=>a+b,0);p.w=raw.map(v=>v/sum)});
+const live={};let cur=0,bench=null,benchPx=null;
+const pct=(v,d=1)=>(v*100).toFixed(d)+"%";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const maxW=Math.max(...P.flatMap(p=>p.w));
+const mxh=document.getElementById("mxh"),mxb=document.getElementById("mxb");
+function matrix(){
+mxh.innerHTML="<tr><th class='t'>Ticker</th><th>Rating</th>"+P.map((p,i)=>`<th class="${i===cur?"sel":""}"><button data-i="${i}">${esc(p.short)}</button></th>`).join("")+"</tr>";
+mxb.innerHTML=S.map((x,j)=>`<tr><td class="t" title="${esc(x.n)}">${esc(x.t)}</td><td class="s">${x.r.toFixed(2)}</td>`+P.map((p,i)=>{const a=Math.sqrt(p.w[j]/maxW);return `<td class="w${a>.55?" hi":""}${i===cur?" selc":""}" style="background:rgb(var(--tealrgb) / ${(a*.95).toFixed(2)})">${(p.w[j]*100).toFixed(1)}</td>`}).join("")+"</tr>").join("");
+const mxf=document.getElementById("mxf");
+mxf.innerHTML="<tr><td class='t'>Today</td><td class='s'></td>"+P.map((p,i)=>{const d=dayRet(p.w);return `<td class="${d==null?"":d>=0?"up":"dn"}">${d==null?"—":(d>=0?"+":"")+(d*100).toFixed(2)+"%"}</td>`}).join("")+"</tr>"+"<tr><td class='t'>vs S&amp;P 500</td><td class='s'></td>"+P.map(p=>{const d=dayRet(p.w),x=d==null||bench==null?null:d-bench;return `<td class="${x==null?"":x>=0?"up":"dn"}">${x==null?"—":(x>=0?"+":"")+(x*100).toFixed(2)}</td>`}).join("")+"</tr>";
+const sx=document.getElementById("spx");if(sx){sx.textContent=bench==null?"—":(bench>=0?"+":"")+(bench*100).toFixed(2)+"%";sx.className=bench==null?"":bench>=0?"up":"dn"}
+}
+function dayRet(ws){let d=0,c=0;S.forEach((x,j)=>{const q=live[x.t];if(q&&isFinite(q.chg)){d+=ws[j]*q.chg;c+=ws[j]}});return c>0?d/c:null}
+function sheet(){
+const p=P[cur],ws=p.w;
+document.getElementById("pname").textContent=p.name;
+document.getElementById("pdesc").textContent=p.d;
+document.getElementById("tabs").innerHTML=P.map((q,i)=>`<button role="tab" id="tab-${q.id}" aria-selected="${i===cur}" data-i="${i}">${esc(q.name)}</button>`).join("");
+const top5=[...ws].sort((a,b)=>b-a).slice(0,5).reduce((a,b)=>a+b,0);
+const hhi=ws.reduce((a,b)=>a+b*b,0);
+const avgR=S.reduce((a,x,j)=>a+x.r*ws[j],0);
+const tech=S.reduce((a,x,j)=>a+(isT(x)?ws[j]:0),0);
+const day=dayRet(ws);
+const ex=day==null||bench==null?null:day-bench;
+const k=[["Today (live)",day==null?"—":(day>=0?"+":"")+(day*100).toFixed(2)+"%"],["vs S&P 500",ex==null?"—":(ex>=0?"+":"")+(ex*100).toFixed(2)+" pts"],["Top-5 weight",pct(top5)],["Effective # names",(1/hhi).toFixed(1)],["Wtd. rating",avgR.toFixed(2)],["Tech weight",pct(tech)]];
+document.getElementById("kpis").innerHTML=k.map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${esc(b)}</b></div>`).join("");
+const ord=S.map((x,j)=>({...x,w:ws[j]})).sort((a,b)=>b.w-a.w);
+document.getElementById("hold").innerHTML=ord.map(x=>{const q=live[x.t];return `<tr><td><b>${esc(x.t)}</b></td><td>${esc(x.n)}</td><td>${pct(x.w)}</td><td>${x.r.toFixed(2)}</td><td>${q?"$"+esc(q.price.toFixed(2)):"—"}</td><td class="${q?(q.chg>=0?"up":"dn"):""}">${q?esc((q.chg>=0?"+":"")+(q.chg*100).toFixed(2)+"%"):"—"}</td></tr>`}).join("");
+const mx=ord[0].w;
+document.getElementById("top").innerHTML=ord.slice(0,8).map(x=>`<div class="bar"><span>${esc(x.t)}</span><span class="tr"><i style="width:${(x.w/mx*100).toFixed(1)}%"></i></span><em>${pct(x.w)}</em></div>`).join("");
+const sec={};S.forEach((x,j)=>sec[x.s]=(sec[x.s]||0)+ws[j]);
+const se=Object.entries(sec).sort((a,b)=>b[1]-a[1]),sm=se[0][1];
+document.getElementById("sec").innerHTML=se.map(([s,v])=>`<div class="bar sec"><span>${esc(s)}</span><span class="tr"><i style="width:${(v/sm*100).toFixed(1)}%"></i></span><em>${pct(v)}</em></div>`).join("");
+}
+function pick(i){cur=i;try{localStorage.setItem("s25p",String(i))}catch(e){}matrix();sheet()}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)pick(+b.dataset.i)});
+document.getElementById("tabs").addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){pick((cur+(e.key==="ArrowRight"?1:P.length-1))%P.length);document.getElementById("tab-"+P[cur].id).focus()}});
+try{const s=+localStorage.getItem("s25p");if(s>=0&&s<P.length)cur=s}catch(e){}
+matrix();sheet();
+// ---- live prices: data.json is rewritten every 15 min by a GitHub Action (scripts/update.py) ----
+const EVERY=15*60*1000,$=id=>document.getElementById(id);
+let lastAt=0,failed=false;
+const fmtT=t=>new Date(t).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"});
+function status(){
+const n=S.filter(x=>live[x.t]).length,stale=lastAt&&Date.now()-lastAt>45*60*1000;
+$("dot").classList.toggle("on",n>0&&!failed&&!stale);
+$("feed").textContent=failed?"Live prices: couldn't load data.json":!n?"Live prices: loading…":stale?"Live prices: market closed, showing last quotes":"Live prices: on";
+$("upd").textContent="Last update: "+(lastAt?fmtT(lastAt):"—");
+$("cov").textContent=n+" of 25 quotes";
+}
+let nextAt=0;
+function tick(){const ms=nextAt-Date.now();$("next").textContent="Next refresh: "+(nextAt?(ms<=0?"now":Math.ceil(ms/60000)+" min"):"—")}
+async function load(){
+try{
+const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;
+const d=await r.json();failed=false;
+for(const k in live)delete live[k];
+for(const x of S){const q=d.quotes&&d.quotes[x.t];if(q&&isFinite(q.price)&&isFinite(q.chg))live[x.t]={price:+q.price,chg:+q.chg}}
+bench=d.spy&&isFinite(d.spy.chg)?+d.spy.chg:null;
+lastAt=Date.parse(d.updated)||0;
+}catch(e){failed=true}
+nextAt=Date.now()+EVERY;matrix();sheet();status();tick();
+}
+load();setInterval(load,EVERY);setInterval(tick,20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()>nextAt)load()});
+}
+</script>
+</body></html>
